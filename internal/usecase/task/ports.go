@@ -47,4 +47,3 @@ type UpdateInput struct {
 	Deadline     *time.Time
 	Repeatable   taskdomain.Repeatable
 }
-

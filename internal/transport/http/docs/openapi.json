@@ -209,56 +209,63 @@
     },
     "schemas": {
       "CreateTaskRequest": {
-        "type": "object",
-        "required": ["title"],
-        "description": "For materialized occurrences parent_id and deadline are required; title may be omitted and inherited from the parent task.",
-        "properties": {
-          "parent_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true,
-            "description": "Parent repeatable task ID for creating a materialized occurrence."
+        "description": "Either a normal task (title required) or a materialized occurrence (parent_id + deadline required; title/description/status inherit from parent when omitted).",
+        "oneOf": [
+          {
+            "title": "NewTask",
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "example": "Prepare release" },
+              "description": { "type": "string", "example": "Collect release notes and check migrations" },
+              "status": { "type": "string", "enum": ["new", "in_progress", "done"], "example": "new" },
+              "repeatable": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"], "example": "weekly" },
+              "schedule_wday": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 7 },
+                "nullable": true,
+                "description": "Weekday numbers: 1=Monday, 7=Sunday. Required for weekly tasks.",
+                "example": [2, 4]
+              },
+              "schedule_mday": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 31 },
+                "nullable": true,
+                "description": "Month day numbers. Required for monthly tasks.",
+                "example": [1, 15]
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "Required for repeatable tasks.",
+                "example": "2026-04-18T10:00:00Z"
+              }
+            }
           },
-          "title": {
-            "type": "string",
-            "example": "Prepare release"
-          },
-          "description": {
-            "type": "string",
-            "example": "Collect release notes and check migrations"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["new", "in_progress", "done"],
-            "example": "new"
-          },
-          "repeatable": {
-            "type": "string",
-            "enum": ["none", "daily", "weekly", "monthly"],
-            "example": "weekly"
-          },
-          "schedule_wday": {
-            "type": "array",
-            "items": { "type": "integer", "minimum": 1, "maximum": 7 },
-            "nullable": true,
-            "description": "Weekday numbers: 1=Monday, 7=Sunday. Required for weekly tasks.",
-            "example": [2, 4]
-          },
-          "schedule_mday": {
-            "type": "array",
-            "items": { "type": "integer", "minimum": 1, "maximum": 31 },
-            "nullable": true,
-            "description": "Month day numbers. Required for monthly tasks.",
-            "example": [1, 15]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "Required for repeatable tasks and materialized occurrences.",
-            "example": "2026-04-18T10:00:00Z"
+          {
+            "title": "MaterializedOccurrence",
+            "type": "object",
+            "required": ["parent_id", "deadline"],
+            "properties": {
+              "parent_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Parent repeatable task ID.",
+                "example": 42
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Date must match a scheduled occurrence of the parent task.",
+                "example": "2026-04-21T10:00:00Z"
+              },
+              "title": { "type": "string", "description": "Overrides parent title when provided.", "example": "Changed title" },
+              "description": { "type": "string", "description": "Overrides parent description when provided." },
+              "status": { "type": "string", "enum": ["new", "in_progress", "done"], "description": "Overrides parent status when provided.", "example": "done" }
+            }
           }
-        }
+        ]
       },
       "UpdateTaskRequest": {
         "type": "object",

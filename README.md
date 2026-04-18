@@ -90,3 +90,15 @@ Backend конвертирует значения в bitmask через `1 << (d
 ```bash
 go test ./...
 ```
+
+## Checks
+
+```bash
+make ci
+make docker-build
+make smoke
+```
+
+- `make ci` — быстрая локальная проверка: форматирование, тесты, валидация OpenAPI, сборка бинаря.
+- `make docker-build` — проверяет, что Dockerfile собирается без ошибок.
+- `make smoke` — поднимает полный стек (PostgreSQL + приложение) и проверяет `/swagger/openapi.json` и `/api/v1/tasks`.

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check jq availability
+        run: command -v jq
+
+      - name: fmt-check
+        run: make fmt-check
+
+      - name: test
+        run: make test
+
+      - name: openapi-check
+        run: make openapi-check
+
+      - name: build
+        run: make build
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker-build
+        run: make docker-build
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: smoke
+        run: make smoke

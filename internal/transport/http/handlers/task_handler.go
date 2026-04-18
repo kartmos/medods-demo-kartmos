@@ -56,6 +56,10 @@ func (h *TaskHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		writeUsecaseError(w, err)
 		return
 	}
+	if r.URL.Query().Get("details") == "true" {
+		writeJSON(w, http.StatusOK, newDetailedTaskDTO(task))
+		return
+	}
 	writeJSON(w, http.StatusOK, newPublicTaskDTO(task))
 }
 

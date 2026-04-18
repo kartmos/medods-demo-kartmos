@@ -358,28 +358,21 @@ async function loadForEdit() {
   if (!id) return;
   const msg = document.getElementById('editMsg');
   try {
-    const r = await fetch(API + '/' + id);
+    // Use details=true to load full task including schedule fields.
+    const r = await fetch(API + '/' + id + '?details=true');
     const data = await r.json();
     if (!r.ok) { msg.className='msg err'; msg.textContent=data.error||'Not found'; document.getElementById('editBlock').style.display='none'; return; }
     document.getElementById('editMode').value = 'update';
     document.getElementById('editParentId').value = '';
     document.getElementById('editOccDate').value = '';
-    // Track whether the response included schedule fields.
-    // publicTaskDTO omits them; if present, populate and allow editing.
-    const hasSchedule = data.repeatable !== undefined;
-    document.getElementById('editHasSchedule').value = hasSchedule ? '1' : '';
+    // details=true always returns schedule fields — mark as present so PUT includes them.
+    document.getElementById('editHasSchedule').value = '1';
     const f = document.getElementById('editForm');
     f.title.value = data.title || '';
     f.description.value = data.description || '';
     f.status.value = data.status || 'new';
-    if (hasSchedule) {
-      f.repeatable.value = data.repeatable || 'none';
-      f.deadline.value = data.deadline ? new Date(data.deadline).toISOString().slice(0,16) : '';
-    } else {
-      // Leave repeatable/deadline unchanged so PUT does not inadvertently reset them.
-      f.repeatable.value = 'none';
-      f.deadline.value = '';
-    }
+    f.repeatable.value = data.repeatable || 'none';
+    f.deadline.value = data.deadline ? new Date(data.deadline).toISOString().slice(0,16) : '';
     document.getElementById('editBlock').style.display = 'block';
     msg.textContent = '';
   } catch(e) { msg.className='msg err'; msg.textContent=String(e); }
