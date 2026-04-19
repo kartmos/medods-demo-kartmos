@@ -277,6 +277,7 @@ async function loadAll() {
 
 function renderPeriod(items) {
   if (!items?.length) { showWrap('<div class="empty">Задач за период нет</div>'); return; }
+  items = [...items].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
   let h = '<table><thead><tr><th>Дата</th><th>Название</th><th>Статус</th><th>Тип</th><th>Дедлайн</th><th>ID</th><th></th></tr></thead><tbody>';
   for (const t of items) {
     const typeTag = t.virtual
@@ -297,6 +298,7 @@ function renderPeriod(items) {
 
 function renderAll(items) {
   if (!items?.length) { showWrap('<div class="empty">Задач нет</div>'); return; }
+  items = [...items].sort((a, b) => new Date(a.deadline ?? 0) - new Date(b.deadline ?? 0));
   let h = '<table><thead><tr><th>ID</th><th>Название</th><th>Повтор</th><th>Дедлайн</th><th>Создано</th><th></th></tr></thead><tbody>';
   for (const t of items) {
     h += '<tr>'
