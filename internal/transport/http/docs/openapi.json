@@ -219,7 +219,12 @@
               "title": { "type": "string", "example": "Prepare release" },
               "description": { "type": "string", "example": "Collect release notes and check migrations" },
               "status": { "type": "string", "enum": ["new", "in_progress", "done"], "example": "new" },
-              "repeatable": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"], "example": "weekly" },
+              "repeatable": {
+                "type": "string",
+                "enum": ["none", "daily", "weekly", "monthly"],
+                "description": "daily repeats every day. weekly uses schedule_wday. monthly uses schedule_mday.",
+                "example": "weekly"
+              },
               "schedule_wday": {
                 "type": "array",
                 "items": { "type": "integer", "minimum": 1, "maximum": 7 },

@@ -595,5 +595,34 @@ func TestListForPeriod_TooLargePeriodRejected(t *testing.T) {
 	}
 }
 
+// TestListForPeriod_DailyNoMdayMatchesEveryDay проверяет, что daily без schedule_mday попадает на каждый день периода.
+func TestListForPeriod_DailyNoMdayMatchesEveryDay(t *testing.T) {
+	repo := &mockRepo{nextID: 1}
+	svc := taskusecase.NewService(repo)
+
+	dl := time.Date(2026, 4, 1, 9, 0, 0, 0, time.UTC)
+	repo.tasks = []taskdomain.Task{
+		{ID: 1, Repeatable: taskdomain.RepeatableDaily, ScheduleMday: nil, Deadline: &dl, Title: "Daily task", Status: taskdomain.StatusNew},
+	}
+
+	from := newDate(2026, 4, 2)
+	to := newDate(2026, 4, 4)
+
+	items, err := svc.ListForPeriod(context.Background(), from, to)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	virtuals := 0
+	for _, item := range items {
+		if item.Virtual {
+			virtuals++
+		}
+	}
+	if virtuals != 3 {
+		t.Errorf("expected 3 virtual occurrences (every day), got %d", virtuals)
+	}
+}
+
 // Убеждаемся, что ptrTime используется (helper для будущих тестов).
 var _ = ptrTime

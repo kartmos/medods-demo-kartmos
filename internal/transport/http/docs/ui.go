@@ -146,16 +146,6 @@ textarea{resize:vertical;min-height:52px}
         </div>
       </div>
 
-      <!-- daily: Каждый день / Чётные / Нечётные -->
-      <div id="dailySection" style="display:none" class="form-row">
-        <span class="section-label">Периодичность</span>
-        <div class="radio-opts">
-          <label><input type="radio" name="dailyMode" value="every" checked> Каждый день</label>
-          <label><input type="radio" name="dailyMode" value="even"> Чётные дни (2,4,...,30)</label>
-          <label><input type="radio" name="dailyMode" value="odd"> Нечётные дни (1,3,...,31)</label>
-        </div>
-      </div>
-
       <!-- monthly: Чётные / Нечётные / Выбрать числа -->
       <div id="monthlySection" style="display:none" class="form-row">
         <span class="section-label">Дни месяца</span>
@@ -445,7 +435,6 @@ function onRepChange(v) {
     hint.style.display = 'block';
   }
   document.getElementById('wdaySection').style.display  = v === 'weekly'  ? 'block' : 'none';
-  document.getElementById('dailySection').style.display = v === 'daily'   ? 'block' : 'none';
   const ms = document.getElementById('monthlySection');
   ms.style.display = v === 'monthly' ? 'block' : 'none';
   if (v === 'monthly') {
@@ -496,12 +485,6 @@ async function submitCreate(e) {
     f.querySelectorAll('input[name=wday]:checked').forEach(cb => days.push(parseInt(cb.value)));
     if (!days.length) { msg.className='msg err'; msg.textContent='Выберите хотя бы один день недели'; return; }
     body.schedule_wday = days; // [1..7]
-
-  } else if (rep === 'daily') {
-    const mode = f.querySelector('input[name=dailyMode]:checked')?.value || 'every';
-    if (mode === 'even') body.schedule_mday = EVEN_DAYS;
-    else if (mode === 'odd') body.schedule_mday = ODD_DAYS;
-    // 'every': schedule_mday не передается
 
   } else if (rep === 'monthly') {
     const mode = f.querySelector('input[name=monthlyMode]:checked')?.value || 'even';
